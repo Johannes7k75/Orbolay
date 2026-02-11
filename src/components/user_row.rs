@@ -21,6 +21,11 @@ import_svg!(Muted, "../../assets/muted.svg", {
   width: "16",
   margin: "0 6 0 0",
 });
+import_svg!(Watching, "../../assets/watching.svg", {
+    height: "16",
+    width: "16",
+    margin: "0 3 0 0",
+});
 
 #[derive(Props, Clone, PartialEq)]
 pub struct UserRowProps {
@@ -60,12 +65,36 @@ fn user_label(user: User) -> Element {
 
       rect {
         padding: "4",
+        content: "flex",
+        direction: "horizontal",
+        cross_align: "center",
 
         label {
           font_size: "14",
           color: "white",
           "{user.name}"
         }
+
+      }
+
+      if user.streaming {
+        rect {
+          margin: "0 4",
+          background: colors::RED,
+          corner_radius: "100",
+
+          label {
+            font_size: "14",
+            margin: "0 8",
+            color: "white",
+            font_weight: "bold",
+            "LIVE"
+          }
+        }
+      }
+
+      if user.watching {
+        Watching {}
       }
 
       if user.voice_state == UserVoiceState::Muted {

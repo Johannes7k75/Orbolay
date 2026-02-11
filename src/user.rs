@@ -14,4 +14,5 @@ pub struct User {
   pub avatar: String,
   pub voice_state: UserVoiceState,
   pub streaming: bool,
+  pub watching: bool,
 }

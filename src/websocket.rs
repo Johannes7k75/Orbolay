@@ -121,10 +121,6 @@ fn ws_stream(
           let current_channel = app_state.read().current_channel.clone();
           let mut state = app_state.write();
           let mut data = serde_json::from_value::<UpdatePayload>(msg.data)?;
-          let user = state
-            .voice_users
-            .iter_mut()
-            .find(|user| user.id == data.state.user_id);
 
           if let Some(channel_id) = &data.state.channel_id {
             // If the channel is not our channel, remove them from the list
@@ -135,6 +131,17 @@ fn ws_stream(
               continue;
             }
           }
+
+          if !data.state.viewers.is_empty() {
+            for voice_user in &mut state.voice_users {
+              voice_user.watching = data.state.viewers.contains(&voice_user.id);
+            }
+          }
+
+          let user = state
+            .voice_users
+            .iter_mut()
+            .find(|user| user.id == data.state.user_id);
 
           // If this is an existing user in our state, update them
           if let Some(user) = user {

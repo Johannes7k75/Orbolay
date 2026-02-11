@@ -16,6 +16,8 @@ pub struct VoiceState {
   pub deaf: Option<bool>,
   pub speaking: Option<bool>,
   pub streaming: Option<bool>,
+  #[serde(default)]
+  pub viewers: Vec<String>,
 }
 
 impl From<VoiceState> for User {
@@ -28,6 +30,7 @@ impl From<VoiceState> for User {
       avatar: val.avatar_url.unwrap_or_default(),
       voice_state,
       streaming: val.streaming.unwrap_or_default(),
+      watching: false,
     }
   }
 }
