@@ -1,3 +1,4 @@
+use crate::tray::TrayUpdate;
 use freya::prelude::{Readable, Signal, SyncStorage, Writable};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -121,10 +122,6 @@ fn ws_stream(
           let current_channel = app_state.read().current_channel.clone();
           let mut state = app_state.write();
           let mut data = serde_json::from_value::<UpdatePayload>(msg.data)?;
-          let user = state
-            .voice_users
-            .iter_mut()
-            .find(|user| user.id == data.state.user_id);
 
           if let Some(channel_id) = &data.state.channel_id {
             // If the channel is not our channel, remove them from the list
@@ -136,8 +133,23 @@ fn ws_stream(
             }
           }
 
+          if data.state.user_id == state.config.user_id {
+            if let Some(tray_sender) = &state.tray_sender {
+              if let Some(deafened) = data.state.deaf {
+                let _ = tray_sender.send(TrayUpdate::SetDeafened(deafened));
+              }
+              if let Some(muted) = data.state.mute {
+                let _ = tray_sender.send(TrayUpdate::SetMuted(muted));
+              }
+            }
+          }
+
           // If this is an existing user in our state, update them
-          if let Some(user) = user {
+          if let Some(user) = state
+            .voice_users
+            .iter_mut()
+            .find(|u| u.id == data.state.user_id)
+          {
             // Set "streaming" to the value on the user if it is not included in the payload
             if data.state.streaming.is_none() {
               data.state.streaming = Some(user.streaming);

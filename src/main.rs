@@ -33,6 +33,7 @@ mod keys;
 mod logger;
 mod manager;
 mod payloads;
+mod tray;
 mod user;
 mod util;
 mod websocket;
@@ -152,7 +153,12 @@ fn app() -> Element {
 
   use_effect(move || {
     let (ws_sender, ws_receiver) = flume::unbounded();
-    app_state.write().ws_sender = Some(ws_sender);
+    let (tray_sender, tray_receiver) = flume::unbounded();
+
+    app_state.write().ws_sender = Some(ws_sender.clone());
+    app_state.write().tray_sender = Some(tray_sender.clone());
+
+    std::thread::spawn(move || tray::run_tray_icon(ws_sender, tray_receiver));
 
     platform.with_window(move |w| {
       if !args.debug {

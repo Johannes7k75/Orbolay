@@ -1,4 +1,7 @@
-use crate::{config::Config, payloads::MessageNotification, user::User, websocket::BridgeMessage};
+use crate::{
+  config::Config, payloads::MessageNotification, tray::TrayUpdate, user::User,
+  websocket::BridgeMessage,
+};
 
 #[derive(Debug, Clone)]
 pub struct AppState {
@@ -10,6 +13,7 @@ pub struct AppState {
   pub messages: Vec<MessageNotification>,
 
   pub ws_sender: Option<flume::Sender<BridgeMessage>>,
+  pub tray_sender: Option<flume::Sender<TrayUpdate>>,
 }
 
 impl Default for AppState {
@@ -29,6 +33,7 @@ impl AppState {
       messages: vec![],
 
       ws_sender: None,
+      tray_sender: None,
     }
   }
 
