@@ -31,8 +31,8 @@ tungstenite = "0.27"
 ureq = "3.0.12"
 winit = "0.30"
 tray-icon = "0.21.3"
-image = "0.25"
 gtk = "0.18.2"
+image = "0.25.9"
 
 [target.'cfg(not(target_os = "macos"))'.dependencies]
 rdev = { version = "0.5", features = ["unstable_grab"] }
