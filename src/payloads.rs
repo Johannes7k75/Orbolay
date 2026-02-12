@@ -11,7 +11,12 @@ pub struct VoiceState {
   pub user_id: String,
   pub username: Option<String>,
   pub avatar_url: Option<String>,
-  pub channel_id: Option<String>,
+  #[serde(
+    default,
+    skip_serializing_if = "Option::is_none",
+    with = "::serde_with::rust::double_option"
+  )]
+  pub channel_id: Option<Option<String>>,
   pub mute: Option<bool>,
   pub deaf: Option<bool>,
   pub speaking: Option<bool>,

@@ -30,6 +30,7 @@ sysinfo = { version = "0.37.0", default-features = false, features = ["user", "s
 tungstenite = "0.27"
 ureq = "3.0.12"
 winit = "0.30"
+serde_with = "3.16.1"
 
 [target.'cfg(not(target_os = "macos"))'.dependencies]
 rdev = { version = "0.5", features = ["unstable_grab"] }
