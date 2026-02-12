@@ -110,8 +110,12 @@ fn ws_stream(
 
             if voice_state.user_id == app_state.read().config.user_id {
               // Set the current channel to the one we joined
-              app_state.write().current_channel =
-                voice_state.channel_id.clone().unwrap_or("0".to_string());
+
+              app_state.write().current_channel = voice_state
+                .channel_id
+                .flatten()
+                .clone()
+                .unwrap_or("0".to_string());
             }
           }
 
@@ -126,13 +130,25 @@ fn ws_stream(
             .iter_mut()
             .find(|user| user.id == data.state.user_id);
 
-          if let Some(channel_id) = &data.state.channel_id {
-            // If the channel is not our channel, remove them from the list
-            if channel_id != &current_channel {
+          match &data.state.channel_id {
+            // The key was missing entirely from the JSON
+            None => {}
+            // The key was present and set to Null
+            Some(None) => {
               state
                 .voice_users
                 .retain(|user| user.id != data.state.user_id);
               continue;
+            }
+            // The key was present and has a value
+            Some(Some(channel_id)) => {
+              // If the channel is not our channel, remove them from the list
+              if channel_id != &current_channel {
+                state
+                  .voice_users
+                  .retain(|user| user.id != data.state.user_id);
+                continue;
+              }
             }
           }
 
