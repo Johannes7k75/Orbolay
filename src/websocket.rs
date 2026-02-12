@@ -141,6 +141,9 @@ fn ws_stream(
               if let Some(muted) = data.state.mute {
                 let _ = tray_sender.send(TrayUpdate::SetMuted(muted));
               }
+              if let Some(speaking) = data.state.speaking {
+                let _ = tray_sender.send(TrayUpdate::SetSpeaking(speaking));
+              }
             }
           }
 
